@@ -3,6 +3,12 @@ import { useRef } from 'react';
 
 const publications = [
   {
+    authors: 'Joel Joseph K B, Harapriya Mohapatra.',
+    title: 'Targeting MarA-Driven Multidrug Resistance through Repurposed Small-Molecule Inhibitors.',
+    journal: 'Manuscript communicated.',
+    tags: ['Antimicrobial Resistance', 'Drug Repurposing'],
+  },
+  {
     authors: 'Rajeev AK, Joseph J K B, Mishra S.',
     title: 'Predicting oligomeric states of fluorescent proteins using Mamba.',
     journal: 'Proceedings of the 6th Northern Lights Deep Learning Conference (NLDL). PMLR 265:204-212, 2025.',
@@ -30,7 +36,7 @@ export default function Publications() {
             <div className="hidden md:block flex-1 h-px bg-dark-border" />
           </div>
           <p className="text-gray-500 text-base md:text-lg max-w-2xl mt-4 mb-14">
-            Peer-reviewed publications and conference proceedings.
+            Conference proceedings and manuscripts.
           </p>
         </motion.div>
 
@@ -42,12 +48,7 @@ export default function Publications() {
               animate={isInView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.7, delay: 0.2 + i * 0.15 }}
             >
-              <a
-                href={pub.url}
-                target="_blank"
-                rel="noreferrer"
-                className="block glass rounded-2xl p-8 card-hover group relative overflow-hidden"
-              >
+              <article className="glass rounded-2xl p-8 card-hover group relative overflow-hidden">
                 {/* Highlight accent */}
                 {pub.highlight && (
                   <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary via-accent to-accent2" />
@@ -77,17 +78,19 @@ export default function Publications() {
                       </span>{' '}
                       <span className="text-gray-400 italic">{pub.journal}</span>
                     </p>
-                    <div className="flex items-center gap-2 text-accent text-xs font-mono group-hover:underline">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" />
-                        <polyline points="15 3 21 3 21 9" />
-                        <line x1="10" y1="14" x2="21" y2="3" />
-                      </svg>
-                      View Paper
-                    </div>
+                    {pub.url && (
+                      <a
+                        href={pub.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-block text-accent text-xs font-mono hover:underline"
+                      >
+                        View Paper
+                      </a>
+                    )}
                   </div>
                 </div>
-              </a>
+              </article>
             </motion.div>
           ))}
         </div>

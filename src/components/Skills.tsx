@@ -26,6 +26,7 @@ const skillCategories = [
       'Machine Learning',
       'AutoDock',
       'Molecular Dynamics Simulations',
+      'High-Performance Computing',
       'FIJI ImageJ',
       'PyMOL',
       'Bioinformatics Tools',

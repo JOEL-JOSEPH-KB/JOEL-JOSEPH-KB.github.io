@@ -6,7 +6,6 @@ import Research from './components/Research';
 import Skills from './components/Skills';
 import Publications from './components/Publications';
 import Awards from './components/Awards';
-import Contact from './components/Contact';
 import Footer from './components/Footer';
 import SectionDivider from './components/SectionDivider';
 import CursorGlow from './components/CursorGlow';
@@ -50,7 +49,6 @@ export default function App() {
         <SectionDivider />
         <Awards />
         <SectionDivider />
-        <Contact />
         <Footer />
       </div>
     </div>

@@ -20,7 +20,7 @@ export default function Footer() {
           <div className="flex gap-4">
             {[
               { label: 'GitHub', url: 'https://github.com/JOEL-JOSEPH-KB' },
-              { label: 'Scholar', url: '#' },
+              { label: 'Google Scholar', url: 'https://scholar.google.com/citations?hl=en&user=-YT_RSQAAAAJ' },
               { label: 'Email', url: 'mailto:joeljosephkb@gmail.com' },
             ].map((link) => (
               <a

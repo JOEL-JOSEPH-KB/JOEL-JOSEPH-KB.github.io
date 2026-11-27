@@ -77,8 +77,8 @@ export default function Hero() {
               <TypingText
                 texts={[
                   'Antimicrobial Resistance Researcher',
-                  'Quorum Sensing & Phage Therapy',
-                  'Computational Biology Enthusiast',
+                  'Bacterial Quorum Sensing',
+                  'Computational Biology',
                   'Machine Learning for Proteins',
                 ]}
               />
@@ -90,7 +90,7 @@ export default function Hero() {
               transition={{ duration: 0.8, delay: 0.45 }}
               className="text-gray-500 text-base md:text-lg max-w-xl mb-4"
             >
-              5th Year Integrated M.Sc. · School of Biological Sciences
+              Integrated M.Sc. in Life Sciences · Minor in Computer Sciences
             </motion.p>
             <motion.p
               initial={{ opacity: 0, y: 30 }}
@@ -113,15 +113,7 @@ export default function Hero() {
                 whileTap={{ scale: 0.95 }}
                 className="px-7 py-3.5 rounded-xl bg-gradient-to-r from-primary to-accent text-white font-semibold text-base"
               >
-                View Research →
-              </motion.a>
-              <motion.a
-                href="#contact"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="px-7 py-3.5 rounded-xl border border-dark-border text-white font-semibold text-base hover:border-primary/50 transition-colors gradient-border"
-              >
-                Contact Me
+                View Research
               </motion.a>
             </motion.div>
 
@@ -130,12 +122,12 @@ export default function Hero() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 1.2 }}
-              className="flex gap-4 mt-8 justify-center md:justify-start"
+              className="flex flex-wrap gap-4 mt-8 justify-center md:justify-start"
             >
               {[
                 { label: 'GitHub', url: 'https://github.com/JOEL-JOSEPH-KB', icon: '🐙' },
-                { label: 'Scholar', url: '#', icon: '🎓' },
-                { label: 'OpenReview', url: '#', icon: '📄' },
+                { label: 'Google Scholar', url: 'https://scholar.google.com/citations?hl=en&user=-YT_RSQAAAAJ', icon: '🎓' },
+                { label: 'OpenReview', url: 'https://openreview.net/profile?id=~Joel_Joseph_K_B2', icon: '📄' },
               ].map((link) => (
                 <a
                   key={link.label}
@@ -184,13 +176,6 @@ export default function Hero() {
                 className="absolute -top-4 -right-4 glass-bright px-3 py-2 rounded-xl text-xs font-mono text-primary"
               >
                 🧬 NISER
-              </motion.div>
-              <motion.div
-                animate={{ y: [0, 10, 0] }}
-                transition={{ duration: 4, repeat: Infinity }}
-                className="absolute -bottom-2 -left-4 glass-bright px-3 py-2 rounded-xl text-xs font-mono text-accent"
-              >
-                🔬 Roll No. 2111149
               </motion.div>
             </div>
           </motion.div>

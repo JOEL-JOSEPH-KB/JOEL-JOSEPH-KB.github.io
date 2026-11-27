@@ -8,7 +8,6 @@ const navItems = [
   { label: 'Skills', href: '#skills' },
   { label: 'Publications', href: '#publications' },
   { label: 'Awards', href: '#awards' },
-  { label: 'Contact', href: '#contact' },
 ];
 
 export default function Navbar() {
@@ -73,15 +72,6 @@ export default function Navbar() {
             </a>
           ))}
         </div>
-
-        <motion.a
-          href="mailto:joeljosephkb@gmail.com"
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          className="hidden lg:block px-5 py-2 text-sm font-semibold rounded-lg bg-gradient-to-r from-primary to-accent text-white"
-        >
-          Get In Touch
-        </motion.a>
 
         {/* Mobile Menu Button */}
         <button

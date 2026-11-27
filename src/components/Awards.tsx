@@ -3,13 +3,13 @@ import { useRef } from 'react';
 
 const awards = [
   {
-    title: 'UGC-JRF with AIR-69 in JOINT CSIR-UGC NET JUNE 2025',
+    title: 'Qualified for UGC-JRF with AIR 69 in the Joint CSIR-UGC NET, June 2025',
     icon: '🏆',
     color: '#f59e0b',
     category: 'National Exam',
   },
   {
-    title: 'DISHA Fellowship by DAE (Department of Atomic Energy)',
+    title: 'DISHA Fellowship, Department of Atomic Energy, 2021–2026',
     icon: '🎖️',
     color: '#10b981',
     category: 'Fellowship',
@@ -27,7 +27,7 @@ const awards = [
     category: 'National Exam',
   },
   {
-    title: 'IASc-INSA-NASI Summer Research Fellowship Program Scholar',
+    title: 'IASc–INSA–NASI Summer Research Fellowship Programme, 2024',
     icon: '🔬',
     color: '#10b981',
     category: 'Fellowship',
