@@ -111,7 +111,7 @@ export default function Hero() {
                 href="#research"
                 whileHover={{ scale: 1.05, boxShadow: '0 0 40px rgba(16, 185, 129, 0.3)' }}
                 whileTap={{ scale: 0.95 }}
-                className="px-7 py-3.5 rounded-xl bg-gradient-to-r from-primary to-accent text-white font-semibold text-base"
+                className="px-7 py-3.5 rounded-xl bg-gradient-to-r from-primary to-accent text-[#fff] font-semibold text-base"
               >
                 View Research
               </motion.a>
@@ -161,13 +161,13 @@ export default function Hero() {
               {/* Glow */}
               <div className="absolute inset-0 -m-8 bg-primary/5 rounded-full blur-3xl" />
               {/* Image */}
-              <div className="relative w-56 h-56 md:w-72 md:h-72 rounded-full overflow-hidden gradient-border">
+              <div className="hero-portrait-frame relative w-56 h-56 md:w-72 md:h-72 rounded-full overflow-hidden gradient-border">
                 <img
                   src="/images/joel-portrait.jpg"
                   alt="Joel Joseph K B"
                   className="w-full h-full object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-dark/60 to-transparent" />
+                <div className="hero-portrait-shade absolute inset-0 bg-gradient-to-t from-dark/60 to-transparent" />
               </div>
               {/* Floating badges */}
               <motion.div

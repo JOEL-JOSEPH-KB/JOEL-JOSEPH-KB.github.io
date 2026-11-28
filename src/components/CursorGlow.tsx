@@ -1,43 +1,83 @@
 import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
+
+const avatarSpring = { stiffness: 290, damping: 27 };
+const avatarRadius = 28;
+const avatarOffset = 36;
+
+function avatarPosition(cursor: number, limit: number) {
+  const fitsAfterCursor = cursor + avatarOffset + avatarRadius <= limit;
+  const center = cursor + (fitsAfterCursor ? avatarOffset : -avatarOffset);
+  return Math.max(avatarRadius, Math.min(limit - avatarRadius, center));
+}
 
 export default function CursorGlow() {
-  const [pos, setPos] = useState({ x: 0, y: 0 });
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const avatarX = useSpring(0, avatarSpring);
+  const avatarY = useSpring(0, avatarSpring);
+  const reduceMotion = useReducedMotion();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const handleMove = (e: MouseEvent) => {
-      setPos({ x: e.clientX, y: e.clientY });
-      setVisible(true);
-    };
-    const handleLeave = () => setVisible(false);
+    if (reduceMotion) return;
 
-    window.addEventListener('mousemove', handleMove);
-    document.addEventListener('mouseleave', handleLeave);
+    let tracking = false;
+    const hide = () => {
+      tracking = false;
+      setVisible(false);
+    };
+    const handleMove = (event: PointerEvent) => {
+      if (event.pointerType === 'touch') {
+        hide();
+        return;
+      }
+
+      x.set(event.clientX);
+      y.set(event.clientY);
+      const nextX = avatarPosition(event.clientX, document.documentElement.clientWidth);
+      const nextY = avatarPosition(event.clientY, window.innerHeight);
+
+      if (tracking) {
+        avatarX.set(nextX);
+        avatarY.set(nextY);
+      } else {
+        avatarX.jump(nextX);
+        avatarY.jump(nextY);
+        tracking = true;
+        setVisible(true);
+      }
+    };
+    const handlePointerDown = (event: PointerEvent) => {
+      if (event.pointerType === 'touch') hide();
+    };
+
+    window.addEventListener('pointermove', handleMove, { passive: true });
+    window.addEventListener('pointerdown', handlePointerDown, { passive: true });
+    window.addEventListener('blur', hide);
+    document.documentElement.addEventListener('pointerleave', hide);
     return () => {
-      window.removeEventListener('mousemove', handleMove);
-      document.removeEventListener('mouseleave', handleLeave);
+      window.removeEventListener('pointermove', handleMove);
+      window.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('blur', hide);
+      document.documentElement.removeEventListener('pointerleave', hide);
     };
-  }, []);
+  }, [avatarX, avatarY, reduceMotion, x, y]);
 
-  // Don't show on touch devices
-  if ('ontouchstart' in window) return null;
+  if (reduceMotion) return null;
 
   return (
-    <motion.div
-      className="fixed pointer-events-none z-[100] mix-blend-screen"
-      animate={{
-        x: pos.x - 200,
-        y: pos.y - 200,
-        opacity: visible ? 1 : 0,
-      }}
-      transition={{ type: 'spring', damping: 30, stiffness: 200 }}
-      style={{
-        width: 400,
-        height: 400,
-        background: 'radial-gradient(circle, rgba(16, 185, 129, 0.06) 0%, transparent 70%)',
-        borderRadius: '50%',
-      }}
-    />
+    <div className="cursor-effect" data-visible={visible} aria-hidden="true">
+      <div className="cursor-halo-layer">
+        <motion.div className="cursor-effect-anchor" style={{ x, y }}>
+          <div className="cursor-halo" />
+        </motion.div>
+      </div>
+      <motion.div className="cursor-effect-anchor" style={{ x: avatarX, y: avatarY }}>
+        <div className="cursor-avatar">
+          <img src="/images/cursor-bacterium.png" width={56} height={28} alt="" draggable={false} />
+        </div>
+      </motion.div>
+    </div>
   );
 }

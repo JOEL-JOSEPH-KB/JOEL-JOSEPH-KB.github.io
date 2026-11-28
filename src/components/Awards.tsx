@@ -95,7 +95,7 @@ export default function Awards() {
                   <span
                     className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full mt-1"
                     style={{
-                      color: award.color,
+                      color: `color-mix(in srgb, ${award.color} var(--label-accent-weight), var(--label-ink))`,
                       backgroundColor: `${award.color}12`,
                       border: `1px solid ${award.color}25`,
                     }}

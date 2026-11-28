@@ -103,7 +103,7 @@ function ProjectCard({ project, index }: { project: typeof projects[0]; index: n
                 <span className="text-3xl">{project.emoji}</span>
                 <span
                   className="text-xs font-mono px-3 py-1 rounded-full"
-                  style={{ color: project.color, backgroundColor: `${project.color}15`, border: `1px solid ${project.color}30` }}
+                  style={{ color: `color-mix(in srgb, ${project.color} var(--label-accent-weight), var(--label-ink))`, backgroundColor: `${project.color}15`, border: `1px solid ${project.color}30` }}
                 >
                   {project.period}
                 </span>
@@ -119,7 +119,7 @@ function ProjectCard({ project, index }: { project: typeof projects[0]; index: n
                   <span
                     key={tag}
                     className="px-2 py-0.5 rounded-full text-[10px] font-mono"
-                    style={{ color: project.color, borderColor: `${project.color}25`, border: '1px solid', backgroundColor: `${project.color}08` }}
+                    style={{ color: `color-mix(in srgb, ${project.color} var(--label-accent-weight), var(--label-ink))`, borderColor: `${project.color}25`, border: '1px solid', backgroundColor: `${project.color}08` }}
                   >
                     {tag}
                   </span>
@@ -145,7 +145,7 @@ function ProjectCard({ project, index }: { project: typeof projects[0]; index: n
 
               <button
                 className="text-xs font-medium flex items-center gap-1 transition-colors"
-                style={{ color: project.color }}
+                style={{ color: `color-mix(in srgb, ${project.color} var(--label-accent-weight), var(--label-ink))` }}
               >
                 {expanded ? 'Show Less' : 'Read More'}
                 <motion.span animate={{ rotate: expanded ? 180 : 0 }} transition={{ duration: 0.3 }}>

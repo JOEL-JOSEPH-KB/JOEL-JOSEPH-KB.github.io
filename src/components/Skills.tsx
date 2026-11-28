@@ -107,7 +107,7 @@ export default function Skills() {
                       transition={{ delay: 0.4 + catIndex * 0.1 + i * 0.05 }}
                       className="px-3 py-1.5 rounded-lg text-xs font-medium border transition-all duration-300 hover:scale-105 cursor-default"
                       style={{
-                        color: cat.color,
+                        color: `color-mix(in srgb, ${cat.color} var(--label-accent-weight), var(--label-ink))`,
                         borderColor: `${cat.color}25`,
                         backgroundColor: `${cat.color}08`,
                       }}
