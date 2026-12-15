@@ -146,7 +146,8 @@ function makeProteinScene() {
 
 const vertexShader = `
   uniform float pixelRatio, lightTheme, viewportAspect, pointerStrength;
-  uniform float focus, age, play;
+  uniform float focus, age, play, swirl, pull, waveAge, clockTime;
+  uniform vec2 fieldPosition, waveOrigin;
   uniform int scene;
   uniform vec3 cameraPose;
   uniform float travel, time, mobile;
@@ -227,7 +228,7 @@ const vertexShader = `
     if (focus > 0.001 && id < 3840.0) {
       vec3 model = helix;
       model.x -= width*(0.215 + 0.088*zoom - 0.12*mobile);
-      model *= 0.32;
+      model *= 0.27;
       model.xy = rotate2(-0.58)*model.xy;
       vec3 tint = strandColor;
       float shine = 0.72;
@@ -301,7 +302,7 @@ const vertexShader = `
       }
       model.xz = rotate2(cameraPose.y)*model.xz;
       model.yz = rotate2(cameraPose.x)*model.yz;
-      model *= mix(min(0.98,width*0.043),min(1.05,width*0.085)*cameraPose.z,play);
+      model *= mix(min(0.98,width*0.043),min(0.89,width*0.078)*cameraPose.z,play);
       model.x += (1.0-play)*width*0.245*(mod(float(scene),2.0)*2.0-1.0);
       p = mix(mix(p,scatter,play),model,focus) + scatter*focus*(1.0-focus)*2.0;
       ink = mix(ink,tint,focus);
@@ -322,6 +323,16 @@ const vertexShader = `
       gold = 0.0;
     }
 
+    // The scroll scene spirals through a ring and unfolds into the selected model.
+    float gate = sin(3.14159265*play);
+    float orbit = 6.283185*fract(id*0.381966) + play*5.0;
+    vec3 ring = vec3(cos(orbit),sin(orbit),0.0)*(2.45 + seed*0.8);
+    ring.z = position.z*0.27;
+    p = mix(p,ring,gate*gate);
+    p.xy = rotate2(2.1*gate)*p.xy;
+    ink = mix(ink,vec3(0.28,0.91,1.0),gate*0.77);
+    size += gate*2.0;
+    p.z = min(p.z,15.0);
     vec4 view = modelViewMatrix*vec4(p,1.0);
     gl_Position = projectionMatrix*view;
     vec2 screen = gl_Position.xy/gl_Position.w;
@@ -329,6 +340,22 @@ const vertexShader = `
     vec2 offset = (screen-pointerPosition)*aspect;
     float ripple = (1.0-smoothstep(0.0,0.3,length(offset)))*pointerStrength;
     gl_Position.xy += offset/aspect * ripple*0.65*(1.0-focus)*gl_Position.w;
+    if (play > 0.001) {
+      vec2 delta = (screen-fieldPosition)*aspect;
+      float range = exp(-1.65*dot(delta,delta));
+      vec2 twist = rotate2(swirl*range*(4.8+sin(clockTime*3.0)))*delta;
+      vec2 displaced = twist*(1.0-pull*range*0.98)-delta;
+      vec2 radial = (screen-waveOrigin)*aspect;
+      float radius = length(radial);
+      float front = radius-waveAge*2.1;
+      float wave = exp(-32.0*front*front)*max(0.0,1.0-waveAge*0.58);
+      displaced += radial/max(0.03,radius)*wave*0.43;
+      gl_Position.xy += play*displaced/aspect*gl_Position.w;
+      float energy = max(wave,range*max(pull,swirl))*play;
+      ink = mix(ink,vec3(1.0,0.72,0.21),energy);
+      intensity += energy*0.5;
+      size += energy*5.0;
+    }
     gl_PointSize = clamp(size*17.0/-view.z,1.5,14.0)*pixelRatio;
     float margin = smoothstep(0.32,0.91,abs(screen.x));
     intensity *= mix(1.0,0.26+0.52*margin,mobile*(1.0-play));
@@ -353,6 +380,7 @@ function ScrollScene({ explorer }: { explorer: Explorer }) {
   const material = useRef<THREE.ShaderMaterial>(null);
   const pointer = useRef({ x: 0, y: 0, active: false });
   const themeIsLight = useRef(false);
+  const lastPulse = useRef(0);
   const scrollTarget = useRef(0);
   const { dust, colony, protein, uniforms } = useMemo(() => ({
     dust: makeDust(),
@@ -365,6 +393,12 @@ function ScrollScene({ explorer }: { explorer: Explorer }) {
       scene: { value: 0 },
       age: { value: 0 },
       play: { value: 0 },
+      fieldPosition: { value: new THREE.Vector2() },
+      waveOrigin: { value: new THREE.Vector2() },
+      waveAge: { value: 3 },
+      clockTime: { value: 0 },
+      swirl: { value: 0 },
+      pull: { value: 0 },
       focus: { value: 0 },
       cameraPose: { value: new THREE.Vector3(0, 0, 1) },
       mobile: { value: 0 },
@@ -444,6 +478,18 @@ function ScrollScene({ explorer }: { explorer: Explorer }) {
     if (!material.current) return;
     const sceneUniforms = material.current.uniforms;
     const step = Math.min(delta, 0.1);
+    const field = explorer.field.current;
+    const motionStep = field.paused ? 0 : step;
+    sceneUniforms.clockTime.value += step;
+    sceneUniforms.waveAge.value += step;
+    if (field.pulse !== lastPulse.current) {
+      lastPulse.current = field.pulse;
+      sceneUniforms.waveAge.value = 0;
+      sceneUniforms.waveOrigin.value.set(field.x,field.y);
+    }
+    sceneUniforms.fieldPosition.value.set(field.x,field.y);
+    sceneUniforms.swirl.value = damp(sceneUniforms.swirl.value, Number(field.tool === 2), 9, step);
+    sceneUniforms.pull.value = damp(sceneUniforms.pull.value, Number(field.tool === 1), 9, step);
     const target = explorer.scene ?? explorer.project;
     const show = explorer.active || target !== 0;
     if (show && target !== sceneUniforms.scene.value && sceneUniforms.focus.value < 0.06) {
@@ -451,15 +497,15 @@ function ScrollScene({ explorer }: { explorer: Explorer }) {
       sceneUniforms.age.value = 0;
     }
     const matched = show && sceneUniforms.scene.value === target;
-    if (matched) sceneUniforms.age.value += step;
+    if (matched) sceneUniforms.age.value += motionStep;
     else if (sceneUniforms.focus.value < 0.06) sceneUniforms.age.value = 0;
     sceneUniforms.focus.value = damp(sceneUniforms.focus.value, Number(matched), matched ? 7 : 15, step);
-    sceneUniforms.play.value = damp(sceneUniforms.play.value, Number(explorer.active), 8, step);
+    sceneUniforms.play.value = clamp(sceneUniforms.play.value + (explorer.active ? 1 : -1) * step * 1.18, 0, 1);
     const pose = sceneUniforms.cameraPose.value;
     const { x, y, zoom } = explorer.camera.current;
     pose.set(damp(pose.x, x, 14, step), damp(pose.y, y, 14, step), damp(pose.z, zoom, 14, step));
     sceneUniforms.travel.value = damp(sceneUniforms.travel.value, scrollTarget.current, 9, step);
-    sceneUniforms.time.value += step;
+    sceneUniforms.time.value += motionStep;
     sceneUniforms.mobile.value = Number(state.size.width < 768);
     sceneUniforms.pixelRatio.value = state.gl.getPixelRatio();
     sceneUniforms.viewportAspect.value = state.size.width / Math.max(1, state.size.height);

@@ -43,7 +43,7 @@ export default function App() {
       {explorer.active ? <Playground explorer={explorer} /> : <CursorGlow />}
 
       {/* Main Content */}
-      <div inert={explorer.active} className="relative z-10 transition-opacity duration-500" style={{ opacity: explorer.active ? 0 : 1 }}>
+      <div inert={explorer.active} className="relative z-10 portfolio-content" data-away={explorer.active}>
         <Navbar lightTheme={lightTheme} onToggleTheme={toggleTheme} />
         <Hero />
         <SectionDivider />
@@ -57,7 +57,7 @@ export default function App() {
         <SectionDivider />
         <Awards />
         <SectionDivider />
-        <Footer />
+        <Footer open={reduceMotion ? undefined : explorer.open} />
       </div>
     </div>
   );

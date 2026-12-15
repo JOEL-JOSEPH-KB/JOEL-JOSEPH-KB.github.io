@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 
-export default function Footer() {
+export default function Footer({ open }: { open?: () => void }) {
   return (
     <footer className="relative py-10 px-6 border-t border-dark-border">
       <div className="max-w-7xl mx-auto">
@@ -36,6 +36,11 @@ export default function Footer() {
           </div>
         </div>
       </div>
+      {open && (
+        <button type="button" className="play-hint" onClick={open}>
+          <span aria-hidden="true">✧</span> Enter molecular playground <kbd>Space</kbd>
+        </button>
+      )}
     </footer>
   );
 }
