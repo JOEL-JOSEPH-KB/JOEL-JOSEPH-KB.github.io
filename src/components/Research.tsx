@@ -129,6 +129,7 @@ function ProjectCard({ project, index }: { project: typeof projects[0]; index: n
 
               {/* Expandable details */}
               <motion.div
+                aria-hidden={!expanded}
                 initial={false}
                 animate={{ height: expanded ? 'auto' : 0, opacity: expanded ? 1 : 0 }}
                 transition={{ duration: 0.4 }}
@@ -145,6 +146,7 @@ function ProjectCard({ project, index }: { project: typeof projects[0]; index: n
               </motion.div>
 
               <button
+                aria-expanded={expanded}
                 className="text-xs font-medium flex items-center gap-1 transition-colors"
                 style={{ color: `color-mix(in srgb, ${project.color} var(--label-accent-weight), var(--label-ink))` }}
               >

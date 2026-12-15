@@ -44,7 +44,7 @@ export default function App() {
 
       {/* Main Content */}
       <div inert={explorer.active} className="relative z-10 portfolio-content" data-away={explorer.active}>
-        <Navbar lightTheme={lightTheme} onToggleTheme={toggleTheme} />
+        <Navbar openGames={explorer.open} lightTheme={lightTheme} onToggleTheme={toggleTheme} />
         <Hero />
         <SectionDivider />
         <About />

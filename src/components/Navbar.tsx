@@ -10,7 +10,7 @@ const navItems = [
   { label: 'Awards', href: '#awards' },
 ];
 
-export default function Navbar({ lightTheme, onToggleTheme }: { lightTheme: boolean; onToggleTheme: () => void }) {
+export default function Navbar({ openGames, lightTheme, onToggleTheme }: { openGames: () => void; lightTheme: boolean; onToggleTheme: () => void }) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
@@ -27,6 +27,7 @@ export default function Navbar({ lightTheme, onToggleTheme }: { lightTheme: bool
         }
       }
     };
+    handleScroll();
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
@@ -85,7 +86,7 @@ export default function Navbar({ lightTheme, onToggleTheme }: { lightTheme: bool
           </button>
           <button
             type="button"
-            aria-expanded={mobileOpen}
+            aria-controls="mobile-menu" aria-expanded={mobileOpen}
             aria-label={mobileOpen ? 'Close navigation' : 'Open navigation'}
             onClick={() => setMobileOpen(!mobileOpen)}
             className="lg:hidden flex flex-col gap-1.5 p-2"
@@ -109,25 +110,32 @@ export default function Navbar({ lightTheme, onToggleTheme }: { lightTheme: bool
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="lg:hidden glass-bright mt-2 mx-4 rounded-xl overflow-hidden"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.12 }}
+            id="mobile-menu" className="lg:hidden glass-bright mt-2 mx-4 rounded-xl overflow-hidden"
           >
             <div className="p-4 flex flex-col gap-1">
-              {navItems.map((item, i) => (
+              {navItems.map((item) => (
                 <motion.a
                   key={item.label}
                   href={item.href}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: i * 0.05 }}
-                  onClick={() => setMobileOpen(false)}
+                  onClick={() => {
+                    setMobileOpen(false);
+                    requestAnimationFrame(() => {
+                      document.querySelector(item.href)?.scrollIntoView({ behavior: 'instant' });
+                    });
+                  }}
                   className="px-4 py-3 text-gray-300 hover:text-white hover:bg-dark-lighter rounded-lg transition-colors text-sm"
                 >
                   {item.label}
                 </motion.a>
               ))}
+              <button className="px-4 py-3 text-left text-primary text-sm" onClick={() => {
+                setMobileOpen(false);
+                openGames();
+              }}>Play mini-games</button>
             </div>
           </motion.div>
         )}

@@ -72,7 +72,7 @@ export default function Hero() {
               initial={{ opacity: 0, y: 40 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.3 }}
-              className="text-lg md:text-xl font-light text-gray-400 mb-3 min-h-[2rem]"
+              className="typing-line text-lg md:text-xl font-light text-gray-400 mb-3 min-h-[2rem]"
             >
               <TypingText
                 texts={[
@@ -122,7 +122,7 @@ export default function Hero() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 1.2 }}
-              className="flex flex-wrap gap-4 mt-8 justify-center md:justify-start"
+              className="quick-links flex flex-wrap gap-4 mt-8 justify-center md:justify-start"
             >
               {[
                 { label: 'GitHub', url: 'https://github.com/JOEL-JOSEPH-KB', icon: '🐙' },
@@ -186,7 +186,7 @@ export default function Hero() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 2 }}
-          className="absolute bottom-8 left-1/2 -translate-x-1/2"
+          className="hidden lg:block absolute bottom-8 left-1/2 -translate-x-1/2"
         >
           <motion.div
             animate={{ y: [0, 12, 0] }}

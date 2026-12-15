@@ -343,8 +343,12 @@ const vertexShader = `
     float margin = smoothstep(0.32,0.91,abs(screen.x));
     intensity *= mix(1.0,0.26+0.52*margin,mobile*(1.0-play));
     intensity *= 1.0 + ripple*0.8;
-    ink = mix(ink,mix(vec3(0.12,0.25,0.42),vec3(0.7,0.32,0.08),gold),lightTheme);
-    intensity *= 1.0-lightTheme*0.43;
+    // Retain distinct strand and ligand colours against the light background.
+    vec3 daylight = mix(vec3(0.0,0.48,0.40),vec3(0.15,0.30,0.72),mix(0.28,side,dna));
+    daylight = mix(daylight,vec3(0.68,0.28,0.01),gold);
+    ink = mix(ink,daylight,lightTheme);
+    intensity *= mix(1.0, mix(1.04,0.40,step(3840.0,id)),lightTheme);
+    gl_PointSize *= 1.0 + lightTheme * 0.14 * (1.0-step(3840.0,id));
   }
 `;
 

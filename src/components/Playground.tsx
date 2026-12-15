@@ -22,6 +22,11 @@ export function usePlayground(disabled: boolean) {
       setProject(card ? Number(card.dataset.scene) : 0);
     };
     const clear = () => setProject(0);
+    const touchProject = (event: PointerEvent) => {
+      if (disabled || event.pointerType !== 'touch') return;
+      const card = event.target instanceof Element && event.target.closest<HTMLElement>('[data-scene]');
+      setProject(card ? Number(card.dataset.scene) : 0);
+    };
     const keys = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.repeat) return;
       if (event.code !== 'Space') return;
@@ -30,12 +35,16 @@ export function usePlayground(disabled: boolean) {
       open();
     };
     document.addEventListener('pointerover', highlight);
+    document.addEventListener('pointerdown', touchProject);
+    document.addEventListener('pointercancel', clear);
     document.addEventListener('focusin', highlight);
     document.addEventListener('focusout', clear);
     document.documentElement.addEventListener('pointerleave', clear);
     window.addEventListener('keydown', keys);
     return () => {
       document.removeEventListener('pointerover', highlight);
+      document.removeEventListener('pointerdown', touchProject);
+      document.removeEventListener('pointercancel', clear);
       document.removeEventListener('focusin', highlight);
       document.removeEventListener('focusout', clear);
       document.documentElement.removeEventListener('pointerleave', clear);
@@ -106,7 +115,7 @@ export function Playground({ explorer }: { explorer: Explorer }) {
     node.scrollTop=0;
     node.focus({preventScroll:true});
   },[choice,phase]);
-  return <div ref={panel} className="arcade" role="dialog" aria-modal="true" aria-label="Molecular arcade" tabIndex={-1}
+  return <div ref={panel} className="arcade" role="dialog" aria-modal="true" aria-label="Let’s play some games" tabIndex={-1}
     onKeyDown={event=>{
       if(event.key==='Escape') game?menu():explorer.close();
       if(event.code==='Space' && event.target===panel.current && !event.repeat) {
@@ -121,7 +130,7 @@ export function Playground({ explorer }: { explorer: Explorer }) {
         <button onClick={explorer.close}>Exit ×</button>
       </div>
       {!game ? <div className="arc-menu">
-        <h1>Science arcade</h1>
+        <h1>Let’s play some games</h1>
         <p>Six mini-games inspired by my research. Pick one to play.</p>
         <div className="arc-grid">
           {games.map((g,i)=><button key={g.id} style={accent(g.color)} onClick={()=>select(i)}>
@@ -132,7 +141,7 @@ export function Playground({ explorer }: { explorer: Explorer }) {
             <small>Best · {records[i] || '—'}</small>
           </button>)}
         </div>
-      </div> : <div className="arc-game" style={accent(game.color)}>
+      </div> : <div className="arc-game" data-game={game.id} data-phase={phase} style={accent(game.color)}>
         <small>{game.tag} &nbsp; / &nbsp; Best {records[choice!]}</small>
         <h2>{game.name}</h2>
         {phase==='playing' ? <game.Game finish={finish}/> : <div className="arc-intro">

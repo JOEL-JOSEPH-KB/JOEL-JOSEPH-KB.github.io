@@ -78,3 +78,110 @@
  .arcade p {font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){.arc-wrap,.signal::after{animation:none}.arcade *{transition:none!important}}
+
+.arcade {padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.run-grid {touch-action:none; user-select:none}
+.arc-game {user-select:none}
+@media (max-width:1023px), (pointer:coarse) {
+  .arc-wrap {padding:10px 0 16px}
+  .arc-nav button,.readout button {min-height:44px;min-width:62px}
+  .arcade h1 {font-size:clamp(26px,7.9vw,42px);text-wrap:balance}
+  .arc-game {margin-top:clamp(10px,3dvh,28px)}
+  .arc-game h2 {font-size:clamp(26px,4dvh,38px)}
+  .arc-intro {margin:24px auto}
+  .arc-intro p {font-size:15px}
+  .arc-intro svg {width:min(38vw,18dvh)}
+  .readout {margin:12px auto; font-size:15px}
+  .arc-start {min-height:50px}
+  .memory,.echo {gap:8px}
+  .dish {height:clamp(190px,100dvh - 240px,550px)}
+  .choices {gap:8px;margin:16px auto}
+  .choices button {min-width:clamp(54px,18vw,78px);min-height:54px}
+  .sequence {gap:6px}
+  .sequence span {min-width:0}
+  .pieces {gap:18px}
+  .arc-game[data-game="run"] .choices button {font-size:23px}
+  .run-grid {width:min(100%,100dvh - 305px,410px)}
+}
+@media (max-width:560px) {
+  .arc-grid button {padding-block:14px}
+  .arc-grid button>small {top:14px}
+  .arc-menu {margin-top:16px}
+  .arc-menu>p {max-width:35ch;margin:auto;text-wrap:balance}
+  .arc-grid button strong {display:block;line-height:1.35;margin-block:3px}
+  .arc-grid button:hover {transform:none}
+  .arc-grid p {line-height:1.4}
+}
+@media (max-height:600px) and (orientation:landscape) {
+  .arc-wrap {padding:5px 0}
+  .arc-nav {position:relative;z-index:1;pointer-events:none}
+  .arc-nav button {pointer-events:auto;min-height:44px;padding:6px 12px}
+  .arc-menu {margin-top:0}
+  .arcade h1 {font-size:29px}
+  .arc-game {margin:-42px auto 0; max-width:min(94vw,700px)}
+  .arc-game>small {display:none}
+  .arc-game h2 {font-size:22px;line-height:38px; margin:0 0 6px}
+  .arc-intro {margin:8px auto;max-width:480px}
+  .arc-intro svg {width:14dvh;margin-bottom:6px}
+  .arc-intro .arc-start {margin-top:12px;padding:9px 22px}
+  .arc-intro strong {font-size:30px}
+  .readout {margin:4px auto;min-height:28px}
+  .arc-game[data-phase="playing"]:is([data-game="run"],[data-game="fit"]) {
+    display:grid;grid-template-columns:1fr 1fr; align-items:center;column-gap:12px
+  }
+  .arc-game[data-phase="playing"] h2 {grid-column:1/-1}
+  .arc-game:is([data-game="run"],[data-game="fit"]) .readout {width:100%;grid-column:2}
+  .arc-game :is(.run-grid,.pieces) {grid-row:2/5;grid-column:1}
+  .run-grid {width:min(100%,100dvh - 76px,425px)}
+  .pieces {margin:0;gap:10px}
+  .pieces>div>div {width:min(19vw,36dvh)}
+  .choices {margin:6px auto;gap:6px}
+  .choices button {min-width:46px;min-height:46px;padding:6px;font-size:16px}
+  .sequence {margin:10px auto}
+  .sequence span {padding:8px}
+  .dish {height:calc(100dvh - 112px)}
+  .echo,.memory {margin:5px auto;max-width:min(82vw,100dvh - 104px)}
+  .memory {max-width:min(82vw,110dvh - 98px)}
+  .memory button {aspect-ratio:1.12}
+}
+@media (max-width:500px) and (orientation:landscape) {
+  .arc-game {margin-top:0}
+  .arc-game[data-game="run"] .choices {display:grid;grid-template-columns:1fr 1fr}
+  .run-grid {width:min(100%,100dvh - 124px)}
+}
+
+/* Light mode uses deeper versions of each game's accent for type and controls. */
+[data-theme='light'] .arcade {
+  color:var(--color-white);
+  --arc:var(--color-primary);
+  background:linear-gradient(140deg,#fffefbee,#e6f9f5ce 55%,#e5edffea);
+}
+[data-theme='light'] .arcade :is(.arc-grid button,.arc-game) {
+  --ink:color-mix(in srgb,var(--arc) 43%,#0c243c);
+}
+[data-theme='light'] .arcade p {color:var(--color-gray-400)}
+[data-theme='light'] .arc-grid button {
+  background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--arc) 20%,transparent),transparent 68%),#ffffffea;
+  border-color:color-mix(in srgb,var(--arc) 24%,#cbdde3);
+  box-shadow:0 12px 30px -17px #18495d33;
+}
+[data-theme='light'] .arc-grid button:hover {border-color:var(--ink)}
+[data-theme='light'] .arcade svg {color:color-mix(in srgb,var(--arc) 68%,#061a37)}
+[data-theme='light'] .arcade :is(small,.arc-grid button>div span,.readout b,.arc-intro strong) {color:var(--ink)}
+[data-theme='light'] .arc-grid button>small {color:var(--color-gray-500)}
+[data-theme='light'] .arcade :is(.arc-nav button,.readout button,.choices button,.sequence span,.memory button) {
+  background:#ffffffed;
+  border-color:#b1ced4;
+  box-shadow:0 5px 15px -7px #164d6738;
+  color:var(--color-white);
+}
+[data-theme='light'] .arcade :is(.arc-start,.sequence span:first-child,.memory button:disabled) {
+  background:var(--ink);
+  color:white;
+}
+[data-theme='light'] .arcade button:focus-visible {outline-color:var(--color-accent)}
+[data-theme='light'] .arcade :is(.choices button,.memory button,.arc-nav button,.readout button):hover {border-color:var(--color-accent)}
+[data-theme='light'] .pieces i {background:#d4e5ea}
+[data-theme='light'] .pieces i.filled {background:var(--ink)}
+[data-theme='light'] .pieces>div+div i.filled {background:#ffffffa6;border-color:var(--ink)}
+[data-theme='light'] .arcade :is(.dish,.run-grid) {box-shadow:0 18px 40px -15px #0e594e66;border-color:#488782}

@@ -183,6 +183,7 @@ function Run({finish}: Props) {
   const [body,setBody]=useState([108,107,106]);
   const [food,setFood]=useState(112);
   const [moving,setMoving]=useState(false);
+  const swipe = useRef<{x:number; y:number} | null>(null);
   const dir=useRef(3);
   const queue=useRef<number[]>([]);
   function steer(n:number) {
@@ -220,16 +221,31 @@ function Run({finish}: Props) {
   },[moving,body,food,finish]);
   return <>
     <div className="readout">{count(body.length-3,'nutrient')} <button onClick={()=>setMoving(!moving)}>{moving?'Pause':'Go'}</button></div>
-    <div className="run-grid">{Array.from({length:225},(_,i)=><i key={i} className={i===food?'food':i===body[0]?'head':body.includes(i)?'tail':''}/>)}</div>
-    <div className="choices">{directions.map((d,i)=><button key={d} aria-label={d.slice(5)} onClick={()=>steer(i)}>{'↑←↓→'[i]}</button>)}</div>
+    <div className="run-grid"
+      onPointerDown={event=>{
+        if (!event.isPrimary) return;
+        event.currentTarget.setPointerCapture(event.pointerId);
+        swipe.current = {x:event.clientX,y:event.clientY};
+      }}
+      onPointerMove={event=>{
+        if (!swipe.current || !event.currentTarget.hasPointerCapture(event.pointerId)) return;
+        const dx = event.clientX-swipe.current.x;
+        const dy = event.clientY-swipe.current.y;
+        if (Math.max(Math.abs(dx),Math.abs(dy)) < 18) return;
+        steer(Math.abs(dx)>Math.abs(dy) ? (dx>0?3:1) : (dy>0?2:0));
+        swipe.current = {x:event.clientX,y:event.clientY};
+      }}
+      onLostPointerCapture={()=>{swipe.current=null}}
+    >{Array.from({length:225},(_,i)=><i key={i} className={i===food?'food':i===body[0]?'head':body.includes(i)?'tail':''}/>)}</div>
+    <div className="choices" aria-label="Steer">{directions.map((d,i)=><button key={d} aria-label={d.slice(5)} onClick={()=>steer(i)}>{'↑←↓→'[i]}</button>)}</div>
   </>;
 }
 
 export const games = [
   {id:'signal', name:'Signal Hunt', tag:'Reflexes', color:'#fbc265', hint:'Catch the moving gold signal.', rules:'Tap the gold signal as many times as you can in 20 seconds.', Game:Hunt},
   {id:'bases', name:'Base Rush', tag:'Speed', color:'#42e3c3', hint:'Pair DNA bases against the clock.', rules:'Pair the first base using A, T, C or G. A pairs with T and C with G. Wrong answers cost a point. You have 30 seconds.', Game:Bases},
-  {id:'run', name:'Microbe Run', tag:'Survival', color:'#86e579', hint:'Chase nutrients and grow your trail.', rules:'Press Go or use the arrows to steer. Eat gold nutrients. Avoid the walls and your own trail.', Game:Run},
+  {id:'run', name:'Microbe Run', tag:'Survival', color:'#86e579', hint:'Chase nutrients and grow your trail.', rules:'Swipe on the board or use the arrows to steer. Eat gold nutrients. Avoid the walls and your own trail.', Game:Run},
   {id:'echo', name:'Quorum Echo', tag:'Rhythm', color:'#b098ff', hint:'Repeat a growing pattern of flashes.', rules:'Watch the colony light up. Repeat the sequence with the pads or keys 1–4. Each round adds one flash.', Game:Echo},
-  {id:'fit', name:'Pocket Fit', tag:'Spatial', color:'#61cafa', hint:'Rotate a ligand to fit its pocket.', rules:'Rotate (→) until the ligand matches the pocket, then dock (↓). Score as many as possible in 30 seconds. A mismatch costs a point.', Game:Fit},
+  {id:'fit', name:'Pocket Fit', tag:'Spatial', color:'#61cafa', hint:'Rotate a ligand to fit its pocket.', rules:'Tap Rotate until the ligand matches the pocket, then tap Dock. Score as many as possible in 30 seconds. A mismatch costs a point.', Game:Fit},
   {id:'match', name:'Fluoro Match', tag:'Memory', color:'#ff99b3', hint:'Find six pairs of fluorescent shapes.', rules:'Flip two cards at a time. Match all six pairs. Start with 100 points and lose one per mismatch.', Game:Match},
 ];
