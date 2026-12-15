@@ -57,7 +57,7 @@ export default function App() {
         <SectionDivider />
         <Awards />
         <SectionDivider />
-        <Footer open={reduceMotion ? undefined : explorer.open} />
+        <Footer open={explorer.open} />
       </div>
     </div>
   );

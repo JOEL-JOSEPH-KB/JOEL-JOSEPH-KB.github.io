@@ -38,7 +38,7 @@ export default function Footer({ open }: { open?: () => void }) {
       </div>
       {open && (
         <button type="button" className="play-hint" onClick={open}>
-          <span aria-hidden="true">✧</span> Enter molecular playground <kbd>Space</kbd>
+          <span aria-hidden="true">&#10023;</span> Play science mini-games <kbd>Space</kbd>
         </button>
       )}
     </footer>
