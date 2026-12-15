@@ -5,15 +5,17 @@ import * as THREE from 'three';
 const cellCount = 32;
 const pointsPerCell = 120;
 const pointCount = cellCount * pointsPerCell;
-const { damp, lerp, smoothstep } = THREE.MathUtils;
+const { damp, clamp } = THREE.MathUtils;
+
+const total = pointCount + 1100;
 
 function makeDust() {
   const spread = [38, 22, 12];
-  return Float32Array.from({ length: pointCount * 3 }, (_, index) => (Math.random() - 0.5) * spread[index % 3]);
+  return Float32Array.from({ length: total * 3 }, (_, index) => (Math.random() - 0.5) * spread[index % 3]);
 }
 
 function makeColony() {
-  const positions = new Float32Array(pointCount * 3);
+  const positions = new Float32Array(total * 3);
   const axis = new THREE.Vector3();
   const tilt = new THREE.Quaternion();
   const point = new THREE.Vector3();
@@ -43,8 +45,8 @@ function makeColony() {
 }
 
 function makeProteinScene() {
-  const positions = new Float32Array(pointCount * 3);
-  const ligand = new Float32Array(pointCount);
+  const positions = new Float32Array(total * 3);
+  const ligand = new Float32Array(total);
   const point = new THREE.Vector3();
   const cross = new THREE.Vector3();
   const vertical = new THREE.Vector3(0, 1, 0);
@@ -142,83 +144,135 @@ function makeProteinScene() {
 }
 
 const vertexShader = `
-  uniform float pixelRatio;
-  uniform float proteinBlend;
-  uniform float lightTheme;
-  uniform float viewportAspect;
-  uniform float pointerStrength;
+  uniform float pixelRatio, lightTheme, viewportAspect, pointerStrength;
+  uniform float travel, time, mobile;
   uniform vec2 pointerPosition;
-  uniform vec3 sceneColor;
+  attribute vec3 colony, protein;
   attribute float ligand;
-  varying vec3 pointColor;
-  varying float ligandGlow;
+  varying vec3 ink;
+  varying float intensity;
+
+  mat2 rotate2(float a) {
+    return mat2(cos(a), sin(a), -sin(a), cos(a));
+  }
 
   void main() {
-    vec4 viewPosition = modelViewMatrix * vec4(position, 1.0);
-    gl_Position = projectionMatrix * viewPosition;
-    vec2 aspect = vec2(viewportAspect, 1.0);
-    vec2 fromPointer = (gl_Position.xy / gl_Position.w - pointerPosition) * aspect;
-    float distanceToPointer = length(fromPointer);
-    float ripple = (1.0 - smoothstep(0.02, 0.29, distanceToPointer)) * pointerStrength;
-    vec2 outward = fromPointer / max(distanceToPointer, 0.025);
-    gl_Position.xy += outward / aspect * ripple * 0.12 * gl_Position.w;
-    ligandGlow = ligand * smoothstep(0.68, 1.0, proteinBlend);
-    gl_PointSize = clamp(mix(4.6, 6.0, ligandGlow) * 17.0 / -viewPosition.z, 2.5, 8.0) * pixelRatio;
-    gl_PointSize *= 1.0 + ripple * 0.3;
-    vec3 proteinColor = mix(vec3(0.30, 0.50, 1.0), vec3(0.40, 0.90, 0.92), smoothstep(-1.6, 1.6, position.z));
-    vec3 structureColor = mix(sceneColor, proteinColor, proteinBlend);
-    pointColor = mix(structureColor * (0.80 + 0.20 * sin(position.z * 2.3 + position.x)), vec3(1.0, 0.64, 0.22), ligandGlow);
-    pointColor *= 1.0 + ripple * 0.43;
-    vec3 lightInk = mix(vec3(0.34, 0.40, 0.52), vec3(0.17, 0.29, 0.48), proteinBlend);
-    lightInk = mix(lightInk, vec3(0.66, 0.29, 0.04), ligandGlow);
-    pointColor = mix(pointColor, lightInk * (1.0 - ripple * 0.26), lightTheme);
+    float id = float(gl_VertexID);
+    float seed = fract(id * 0.618034);
+    float width = viewportAspect * 15.14;
+    float enter = smoothstep(1.0, 1.94, travel);
+    float fold = smoothstep(2.55, 3.02, travel);
+    float finish = smoothstep(4.1, 4.97, travel);
+    float dna = 1.0 - enter + finish;
+    float docking = smoothstep(3.05, 3.92, travel);
+    float zoom = smoothstep(0.0, 1.0, travel);
+    float size = 5.0;
+    vec3 p;
+
+    // Each half contains a backbone and half of every base pair.
+    float indexInStrand = mod(id, 1920.0);
+    float side = step(1920.0, id);
+    float rung = step(1200.0, indexInStrand);
+    float u = mix(indexInStrand / 1200.0, floor((indexInStrand-1200.0)/24.0)/30.0, rung);
+    float along = mix(1.0, (mod(indexInStrand,24.0)+0.5)/24.0, rung);
+    float phase = 18.85*u + travel*4.8 + time*0.23 + side*3.14159;
+    float pulse = pow(0.5 + 0.5*cos(12.57*u - time*1.22 - travel*5.0), 12.0);
+    float radius = (2.25 + zoom*0.8 - mobile*0.95) * along;
+    float y = (u-0.5)*27.0;
+    vec3 helix = vec3(radius*cos(phase), y, radius*sin(phase));
+    helix.x += 0.85*sin(y*0.4+travel*2.5);
+    helix.xy = rotate2(-0.58 + zoom*0.91 - finish*0.88 + mobile*0.22)*helix.xy;
+    helix.x += width*(0.215 + 0.088*zoom - 0.12*mobile);
+    helix += position * (0.003 + 0.012*step(0.82,seed)) * (1.0-rung);
+
+    // Move the colony across the alternating project cards.
+    float sweep = smoothstep(2.0,2.58,travel);
+    vec3 cells = colony * (1.15 + 0.42*sweep - 0.44*mobile);
+    cells.xy = rotate2(0.09*time + sweep*1.6)*cells.xy;
+    cells.x += width*0.22*cos(sweep*6.28)*(1.0-mobile);
+    cells.y += sin(time*0.6 + floor(id/120.0))*0.28;
+    vec3 ribbon = protein;
+    ribbon += ligand*(1.0-docking)*vec3(3.8,2.3,2.5);
+    ribbon.xz = rotate2(0.32*sin(time*0.4)+1.6*(1.0-docking))*ribbon.xz;
+    ribbon.xy = rotate2(-0.25+0.12*sin(time*0.36))*ribbon.xy;
+    ribbon *= mix(1.65,0.88,docking)*(1.0-0.42*mobile);
+    ribbon.x += width*0.28*docking;
+    ribbon.y += 3.65*docking + 0.25*sin(time*0.5);
+
+    float burst = 4.0*(enter*(1.0-enter)+fold*(1.0-fold)+finish*(1.0-finish));
+    p = mix(mix(cells,ribbon,fold),helix,dna);
+    vec3 scatter = position*vec3(0.24,0.38,0.58);
+    scatter.xy = rotate2(travel*4.0 + seed*2.0)*scatter.xy;
+    p += burst*scatter;
+    float gold = ligand*fold*(1.0-finish);
+    vec3 strandColor = mix(vec3(0.11,1.0,0.66), vec3(0.15,0.73,1.0),side);
+    vec3 structure = mix(vec3(0.23,0.96,0.63),vec3(0.37,0.56,1.0),fold);
+    structure = mix(structure,vec3(0.38,1.0,0.97),smoothstep(-1.0,2.2,p.z));
+    ink = mix(mix(structure,strandColor,dna),vec3(1.0,0.56,0.12),gold);
+    ink += dna*pulse*0.32;
+    intensity = mix(0.65, (0.65+0.55*pulse)*(1.0-0.49*rung),dna);
+    intensity *= 0.46+0.54*smoothstep(-2.0,2.0,p.z);
+    size += dna*(pulse*3.0 + 5.0*step(0.967,seed)) + gold*1.6;
+
+    // A separate depth layer stays dispersed through all transitions.
+    if (id >= 3840.0) {
+      p = position;
+      p.x *= max(1.0,viewportAspect*0.58);
+      p.y = mod(p.y+11.0+travel*(2.0+0.32*p.z)+time*0.12,22.0)-11.0;
+      p.x += sin(time*0.25+id)*0.4;
+      ink = vec3(0.26,0.88,0.83);
+      intensity = 0.12+0.21*seed;
+      size = 2.0+seed*4.0;
+      gold = 0.0;
+    }
+
+    vec4 view = modelViewMatrix*vec4(p,1.0);
+    gl_Position = projectionMatrix*view;
+    vec2 screen = gl_Position.xy/gl_Position.w;
+    vec2 aspect = vec2(viewportAspect,1.0);
+    vec2 offset = (screen-pointerPosition)*aspect;
+    float ripple = (1.0-smoothstep(0.0,0.3,length(offset)))*pointerStrength;
+    gl_Position.xy += offset/aspect * ripple*0.65*gl_Position.w;
+    gl_PointSize = clamp(size*17.0/-view.z,1.5,14.0)*pixelRatio;
+    float margin = smoothstep(0.32,0.91,abs(screen.x));
+    intensity *= mix(1.0,0.26+0.52*margin,mobile);
+    intensity *= 1.0 + ripple*0.8;
+    ink = mix(ink,mix(vec3(0.12,0.25,0.42),vec3(0.7,0.32,0.08),gold),lightTheme);
+    intensity *= 1.0-lightTheme*0.43;
   }
 `;
 
 const fragmentShader = `
-  uniform float lightTheme;
-  uniform float structureBlend;
-  varying vec3 pointColor;
-  varying float ligandGlow;
-
+  varying vec3 ink;
+  varying float intensity;
   void main() {
-    float radius = length(gl_PointCoord - vec2(0.5));
-    float halo = 1.0 - smoothstep(0.08, 0.50, radius);
-    float core = 1.0 - smoothstep(0.04, 0.27, radius);
-    float opacity = mix(1.0, mix(0.38, 0.84, structureBlend), lightTheme);
-    gl_FragColor = vec4(pointColor, (0.22 * halo + mix(0.48, 0.67, ligandGlow) * core) * opacity);
+    float r = length(gl_PointCoord-0.5);
+    float glow = 0.26*(1.0-smoothstep(0.0,0.5,r));
+    float core = 0.84*(1.0-smoothstep(0.05,0.25,r));
+    gl_FragColor = vec4(ink,(glow+core)*intensity);
   }
 `;
 
 function ScrollScene() {
-  const points = useRef<THREE.Points>(null);
   const material = useRef<THREE.ShaderMaterial>(null);
   const pointer = useRef({ x: 0, y: 0, active: false });
   const themeIsLight = useRef(false);
-  const scrollTarget = useRef({ colony: 0, ribbon: 0 });
-  const mix = useRef({ colony: 0, ribbon: 0 });
-  const { dust, colony, protein, positions, uniforms, colonyColor, dustColor } = useMemo(() => {
-    const dust = makeDust();
-    const dustColor = new THREE.Color('#4fcdb1');
-    return {
-      dust,
-      colony: makeColony(),
-      protein: makeProteinScene(),
-      positions: dust.slice(),
-      uniforms: {
-        pixelRatio: { value: 1 },
-        proteinBlend: { value: 0 },
-        lightTheme: { value: 0 },
-        structureBlend: { value: 0 },
-        viewportAspect: { value: 1 },
-        pointerStrength: { value: 0 },
-        pointerPosition: { value: new THREE.Vector2() },
-        sceneColor: { value: dustColor.clone() },
-      },
-      dustColor,
-      colonyColor: new THREE.Color('#71e9a4'),
-    };
-  }, []);
+  const scrollTarget = useRef(0);
+  const { dust, colony, protein, uniforms } = useMemo(() => ({
+    dust: makeDust(),
+    colony: makeColony(),
+    protein: makeProteinScene(),
+    uniforms: {
+      pixelRatio: { value: 1 },
+      time: { value: 0 },
+      travel: { value: 0 },
+      mobile: { value: 0 },
+      lightTheme: { value: 0 },
+      viewportAspect: { value: 1 },
+      pointerStrength: { value: 0 },
+      pointerPosition: { value: new THREE.Vector2() },
+    },
+  }), []);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -256,17 +310,20 @@ function ScrollScene() {
   }, []);
 
   useEffect(() => {
-    const research = document.getElementById('research');
-    const publications = document.getElementById('publications');
-    if (!research || !publications) return;
+    const sections = ['home', 'about', 'research', 'skills', 'publications', 'awards']
+      .map(id => document.getElementById(id))
+      .filter((node): node is HTMLElement => !!node);
 
-    const sectionBlend = (section: HTMLElement) => {
-      const distance = section.getBoundingClientRect().top / window.innerHeight;
-      return 1 - smoothstep(distance, 0.16, 0.96);
-    };
+    // A unit of travel spans one section, including expanded research cards.
     const update = () => {
-      scrollTarget.current.colony = sectionBlend(research);
-      scrollTarget.current.ribbon = sectionBlend(publications);
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      let progress = 0;
+      for (let i = 1; i < sections.length; i++) {
+        const start = sections[i - 1].getBoundingClientRect().top;
+        const end = Math.min(sections[i].getBoundingClientRect().top, maxScroll - window.scrollY);
+        progress += clamp(-start / Math.max(1, end - start), 0, 1);
+      }
+      scrollTarget.current = progress;
     };
 
     update();
@@ -283,45 +340,27 @@ function ScrollScene() {
   }, []);
 
   useFrame((state, delta) => {
-    if (!points.current || !material.current) return;
-
-    const cloud = points.current;
+    if (!material.current) return;
     const sceneUniforms = material.current.uniforms;
-    const blend = mix.current;
-    const step = Math.min(delta, 0.18);
-    blend.colony = damp(blend.colony, scrollTarget.current.colony, 5, step);
-    blend.ribbon = damp(blend.ribbon, scrollTarget.current.ribbon, 5, step);
-
-    for (let i = 0; i < positions.length; i++) {
-      positions[i] = lerp(lerp(dust[i], colony[i], blend.colony), protein.positions[i], blend.ribbon);
-    }
-
-    cloud.geometry.attributes.position.needsUpdate = true;
-    const wide = state.size.width >= 768;
-    const time = state.clock.elapsedTime;
-    const colonyOffset = wide ? 0.32 : -0.8;
-    const ribbonOffset = wide ? 3.8 : 2.3;
-    cloud.position.x = wide ? state.viewport.width * lerp(0.15 * blend.colony, 0.25, blend.ribbon) : 0;
-    cloud.position.y = Math.sin(time * 0.5) * 0.22 + lerp(colonyOffset * blend.colony, ribbonOffset, blend.ribbon);
-    cloud.rotation.y = Math.sin(time * 0.33) * 0.32;
-    cloud.rotation.z = Math.sin(time * 0.2) * 0.05;
-    cloud.scale.setScalar(lerp(wide ? 1 : lerp(1, 0.63, blend.colony), 0.61, blend.ribbon));
+    const step = Math.min(delta, 0.1);
+    sceneUniforms.travel.value = damp(sceneUniforms.travel.value, scrollTarget.current, 9, step);
+    sceneUniforms.time.value += step;
+    sceneUniforms.mobile.value = Number(state.size.width < 768);
     sceneUniforms.pixelRatio.value = state.gl.getPixelRatio();
-    sceneUniforms.proteinBlend.value = blend.ribbon;
     sceneUniforms.viewportAspect.value = state.size.width / Math.max(1, state.size.height);
     const cursor = pointer.current;
     sceneUniforms.pointerPosition.value.set(cursor.x, cursor.y);
     sceneUniforms.pointerStrength.value = damp(sceneUniforms.pointerStrength.value, cursor.active ? 1 : 0, 11, step);
     sceneUniforms.lightTheme.value = Number(themeIsLight.current);
-    sceneUniforms.structureBlend.value = Math.max(blend.colony, blend.ribbon);
     material.current.blending = themeIsLight.current ? THREE.NormalBlending : THREE.AdditiveBlending;
-    sceneUniforms.sceneColor.value.copy(dustColor).lerp(colonyColor, blend.colony);
   });
 
   return (
-    <points ref={points} frustumCulled={false}>
+    <points frustumCulled={false}>
       <bufferGeometry>
-        <bufferAttribute attach="attributes-position" args={[positions, 3]} usage={THREE.DynamicDrawUsage} />
+        <bufferAttribute attach="attributes-position" args={[dust, 3]} />
+        <bufferAttribute attach="attributes-colony" args={[colony, 3]} />
+        <bufferAttribute attach="attributes-protein" args={[protein.positions, 3]} />
         <bufferAttribute attach="attributes-ligand" args={[protein.ligand, 1]} />
       </bufferGeometry>
       <shaderMaterial
