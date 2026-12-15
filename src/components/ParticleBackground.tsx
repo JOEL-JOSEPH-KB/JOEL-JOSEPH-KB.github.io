@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
+import type { Explorer } from './Playground';
 import * as THREE from 'three';
 
 const cellCount = 32;
@@ -145,6 +146,9 @@ function makeProteinScene() {
 
 const vertexShader = `
   uniform float pixelRatio, lightTheme, viewportAspect, pointerStrength;
+  uniform float focus, age, play;
+  uniform int scene;
+  uniform vec3 cameraPose;
   uniform float travel, time, mobile;
   uniform vec2 pointerPosition;
   attribute vec3 colony, protein;
@@ -214,6 +218,98 @@ const vertexShader = `
     intensity *= 0.46+0.54*smoothstep(-2.0,2.0,p.z);
     size += dna*(pulse*3.0 + 5.0*step(0.967,seed)) + gold*1.6;
 
+    // Separate the two strands in a local window around the pointer.
+    vec2 aspect = vec2(viewportAspect,1.0);
+    vec2 helixScreen = helix.xy * 2.246 / (17.0-helix.z);
+    float unzip = pointerStrength * (1.0-smoothstep(0.06,0.52,length(helixScreen-pointerPosition*aspect)));
+    p.xy += dna * unzip * (side-0.5) * rotate2(-0.58+zoom*0.91-finish*0.88+mobile*0.22) * vec2(1.9,0.0);
+
+    if (focus > 0.001 && id < 3840.0) {
+      vec3 model = helix;
+      model.x -= width*(0.215 + 0.088*zoom - 0.12*mobile);
+      model *= 0.32;
+      model.xy = rotate2(-0.58)*model.xy;
+      vec3 tint = strandColor;
+      float shine = 0.72;
+      float bead = 5.8;
+      float t = age;
+      float f = id/3840.0;
+      float a = id*2.39996;
+      if (scene == 1) {
+        float bind = smoothstep(0.1,1.7,t);
+        model = protein + ligand*(1.0-bind)*vec3(3.6,2.6,2.4);
+        model.xz = rotate2(0.4*sin(t*0.6))*model.xz;
+        tint = mix(mix(vec3(0.24,0.51,1.0),vec3(0.23,1.0,0.96),smoothstep(-1.4,1.3,model.z)),vec3(1.0,0.58,0.1),ligand);
+        shine += ligand*0.3 + bind*exp(-2.0*length(model))*0.6;
+      } else if (scene == 2) {
+        // Nested capsule, membrane and coiled nucleoid.
+        float h = fract(f*2.0)*2.0-1.0;
+        float shell = step(0.5,f);
+        float r = (1.26+shell*0.58)*sqrt(max(0.0,1.0-pow(abs(h),6.0)));
+        model = vec3(h*(3.6+0.58*shell),r*cos(a),r*sin(a));
+        tint = mix(vec3(1.0,0.6,0.13),vec3(0.25,0.92,0.92),shell);
+        shine = 0.76-0.33*shell;
+        if (id < 480.0) {
+          float k = id/480.0;
+          model = vec3(4.9*k-2.45,0.59*sin(k*39.0)+0.22*sin(k*121.0),0.6*cos(k*39.0));
+          tint = vec3(1.0,0.91,0.56);
+        }
+        model.yz = rotate2(t*0.38)*model.yz;
+        model.xy = rotate2(0.48)*model.xy;
+      } else if (scene == 3) {
+        float part = floor(u*3.0)-1.0;
+        float cut = smoothstep(0.25,1.65,t);
+        model = vec3(1.27*along*cos(phase),y*0.32,1.27*along*sin(phase));
+        model.x += part*cut*1.4;
+        model.y += part*cut*0.86;
+        model.xy = rotate2(-0.89)*model.xy;
+        tint = mix(tint,vec3(1.0,0.53,0.16),cut*(1.0-smoothstep(0.0,0.032,abs(fract(3.0*u+0.5)-0.5))));
+        shine *= 1.0-0.53*rung;
+      } else if (scene == 4) {
+        // Eleven twisted beta strands dissolve into a layered graph.
+        float row = fract(f*11.0);
+        float angle = (floor(f*11.0)+0.72*row+0.32*seed)*0.5712 + t*0.45;
+        model = vec3(2.25*cos(angle),6.0*row-3.0,2.25*sin(angle));
+        model.xy = rotate2(0.36)*model.xy;
+        tint = mix(vec3(0.1,0.7,0.55),vec3(0.65,1.0,0.21),smoothstep(-2.0,2.0,model.z));
+        float graph = smoothstep(0.1,0.86,-cos(t*1.3));
+        float edge = floor(id/30.0);
+        float layer = mod(edge,4.0);
+        float s = mod(id,30.0)/29.0;
+        float src = mod(floor(edge/4.0),6.0)-2.5;
+        float dst = mod(floor(edge/24.0)+src+2.5,6.0)-2.5;
+        vec3 net = vec3((layer+s-2.0)*1.95,mix(src,dst,s),0.6*sin(layer+s));
+        model = mix(model,net,graph);
+        tint = mix(tint,vec3(0.57,0.44,1.0),graph);
+        shine = mix(shine,0.27+0.7*step(0.96,cos(6.283*s))+0.7*pow(max(0.0,cos(6.283*(s-t))),18.0),graph);
+      } else if (scene == 5) {
+        float cell = floor(id/120.0);
+        float cycle = 0.5-0.5*cos(t*1.5);
+        float density = smoothstep(0.35,0.92,cycle);
+        model = colony*(0.92-0.27*cycle);
+        model.xy = rotate2(t*0.13)*model.xy;
+        float wave = smoothstep(0.42,0.93,cycle-0.1*sin(cell));
+        tint = mix(vec3(0.07,0.71,0.63),vec3(0.59,1.0,0.3),wave);
+        shine = 0.42+wave*0.65;
+        if (mod(id,120.0)<20.0) {
+          float life = fract(seed+t*0.49);
+          model += life*vec3(cos(a),sin(a),sin(id))*1.9;
+          tint = vec3(0.96,0.87,0.23);
+          shine = (1.0-life)*(0.96+density);
+          bead = 8.0;
+        }
+      }
+      model.xz = rotate2(cameraPose.y)*model.xz;
+      model.yz = rotate2(cameraPose.x)*model.yz;
+      model *= mix(min(0.98,width*0.043),min(1.05,width*0.085)*cameraPose.z,play);
+      model.x += (1.0-play)*width*0.245*(mod(float(scene),2.0)*2.0-1.0);
+      p = mix(mix(p,scatter,play),model,focus) + scatter*focus*(1.0-focus)*2.0;
+      ink = mix(ink,tint,focus);
+      intensity = mix(intensity,shine*(0.8+0.2*sin(model.z)),focus);
+      size = mix(size,bead,focus);
+      gold = mix(gold,float(scene == 1)*ligand,focus);
+    }
+
     // A separate depth layer stays dispersed through all transitions.
     if (id >= 3840.0) {
       p = position;
@@ -229,13 +325,13 @@ const vertexShader = `
     vec4 view = modelViewMatrix*vec4(p,1.0);
     gl_Position = projectionMatrix*view;
     vec2 screen = gl_Position.xy/gl_Position.w;
-    vec2 aspect = vec2(viewportAspect,1.0);
+
     vec2 offset = (screen-pointerPosition)*aspect;
     float ripple = (1.0-smoothstep(0.0,0.3,length(offset)))*pointerStrength;
-    gl_Position.xy += offset/aspect * ripple*0.65*gl_Position.w;
+    gl_Position.xy += offset/aspect * ripple*0.65*(1.0-focus)*gl_Position.w;
     gl_PointSize = clamp(size*17.0/-view.z,1.5,14.0)*pixelRatio;
     float margin = smoothstep(0.32,0.91,abs(screen.x));
-    intensity *= mix(1.0,0.26+0.52*margin,mobile);
+    intensity *= mix(1.0,0.26+0.52*margin,mobile*(1.0-play));
     intensity *= 1.0 + ripple*0.8;
     ink = mix(ink,mix(vec3(0.12,0.25,0.42),vec3(0.7,0.32,0.08),gold),lightTheme);
     intensity *= 1.0-lightTheme*0.43;
@@ -253,7 +349,7 @@ const fragmentShader = `
   }
 `;
 
-function ScrollScene() {
+function ScrollScene({ explorer }: { explorer: Explorer }) {
   const material = useRef<THREE.ShaderMaterial>(null);
   const pointer = useRef({ x: 0, y: 0, active: false });
   const themeIsLight = useRef(false);
@@ -266,6 +362,11 @@ function ScrollScene() {
       pixelRatio: { value: 1 },
       time: { value: 0 },
       travel: { value: 0 },
+      scene: { value: 0 },
+      age: { value: 0 },
+      play: { value: 0 },
+      focus: { value: 0 },
+      cameraPose: { value: new THREE.Vector3(0, 0, 1) },
       mobile: { value: 0 },
       lightTheme: { value: 0 },
       viewportAspect: { value: 1 },
@@ -343,6 +444,20 @@ function ScrollScene() {
     if (!material.current) return;
     const sceneUniforms = material.current.uniforms;
     const step = Math.min(delta, 0.1);
+    const target = explorer.scene ?? explorer.project;
+    const show = explorer.active || target !== 0;
+    if (show && target !== sceneUniforms.scene.value && sceneUniforms.focus.value < 0.06) {
+      sceneUniforms.scene.value = target;
+      sceneUniforms.age.value = 0;
+    }
+    const matched = show && sceneUniforms.scene.value === target;
+    if (matched) sceneUniforms.age.value += step;
+    else if (sceneUniforms.focus.value < 0.06) sceneUniforms.age.value = 0;
+    sceneUniforms.focus.value = damp(sceneUniforms.focus.value, Number(matched), matched ? 7 : 15, step);
+    sceneUniforms.play.value = damp(sceneUniforms.play.value, Number(explorer.active), 8, step);
+    const pose = sceneUniforms.cameraPose.value;
+    const { x, y, zoom } = explorer.camera.current;
+    pose.set(damp(pose.x, x, 14, step), damp(pose.y, y, 14, step), damp(pose.z, zoom, 14, step));
     sceneUniforms.travel.value = damp(sceneUniforms.travel.value, scrollTarget.current, 9, step);
     sceneUniforms.time.value += step;
     sceneUniforms.mobile.value = Number(state.size.width < 768);
@@ -376,7 +491,7 @@ function ScrollScene() {
   );
 }
 
-export default function ParticleBackground() {
+export default function ParticleBackground({ explorer }: { explorer: Explorer }) {
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 opacity-80 motion-reduce:hidden">
       <Canvas
@@ -385,7 +500,7 @@ export default function ParticleBackground() {
         gl={{ antialias: false, alpha: true }}
         fallback={<div />}
       >
-        <ScrollScene />
+        <ScrollScene explorer={explorer} />
       </Canvas>
     </div>
   );

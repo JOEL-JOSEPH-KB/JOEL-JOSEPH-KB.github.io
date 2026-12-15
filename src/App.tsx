@@ -10,11 +10,13 @@ import Awards from './components/Awards';
 import Footer from './components/Footer';
 import SectionDivider from './components/SectionDivider';
 import CursorGlow from './components/CursorGlow';
+import { Playground, usePlayground } from './components/Playground';
 
 const ParticleBackground = lazy(() => import('./components/ParticleBackground'));
 
 export default function App() {
   const reduceMotion = useReducedMotion();
+  const explorer = usePlayground(!!reduceMotion);
   const [lightTheme, setLightTheme] = useState(() => document.documentElement.dataset.theme === 'light');
 
   const toggleTheme = () => {
@@ -33,15 +35,15 @@ export default function App() {
       {/* Three.js Background */}
       {!reduceMotion && (
         <Suspense fallback={null}>
-          <ParticleBackground />
+          <ParticleBackground explorer={explorer} />
         </Suspense>
       )}
 
       {/* Cursor follower */}
-      <CursorGlow />
+      {explorer.active ? <Playground explorer={explorer} /> : <CursorGlow />}
 
       {/* Main Content */}
-      <div className="relative z-10">
+      <div inert={explorer.active} className="relative z-10 transition-opacity duration-500" style={{ opacity: explorer.active ? 0 : 1 }}>
         <Navbar lightTheme={lightTheme} onToggleTheme={toggleTheme} />
         <Hero />
         <SectionDivider />

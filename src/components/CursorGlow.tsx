@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
 
 const avatarSpring = { stiffness: 290, damping: 27 };
@@ -18,6 +18,28 @@ export default function CursorGlow() {
   const avatarY = useSpring(0, avatarSpring);
   const reduceMotion = useReducedMotion();
   const [visible, setVisible] = useState(false);
+  const trail = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (reduceMotion || !visible) return;
+    let last = 0;
+    let index = 0;
+    const release = () => {
+      const now = performance.now();
+      if (now - last < 32 || !trail.current) return;
+      last = now;
+      const dot = trail.current.children[index++ % trail.current.children.length];
+      const x = avatarX.get(), y = avatarY.get();
+      const drift = () => Math.random() * 44 - 22;
+      dot.animate([
+        { transform: `translate(${x}px,${y}px)`, opacity: 0.85 },
+        { transform: `translate(${x+drift()}px,${y+drift()}px) scale(0.25)`, opacity: 0 },
+      ], { duration: 680, easing: 'ease-out' });
+    };
+    const stopX = avatarX.on('change', release);
+    const stopY = avatarY.on('change', release);
+    return () => { stopX(); stopY(); };
+  }, [visible, reduceMotion, avatarX, avatarY]);
 
   useEffect(() => {
     if (reduceMotion) return;
@@ -68,6 +90,11 @@ export default function CursorGlow() {
 
   return (
     <div className="cursor-effect" data-visible={visible} aria-hidden="true">
+      <div ref={trail}>
+        {Array.from({ length: 24 }, (_, i) =>
+          <span key={i} className="absolute left-0 top-0 size-1 rounded-full bg-bio-cyan opacity-0 shadow-[0_0_8px_currentColor] text-primary" />
+        )}
+      </div>
       <div className="cursor-halo-layer">
         <motion.div className="cursor-effect-anchor" style={{ x, y }}>
           <div className="cursor-halo" />

@@ -92,6 +92,7 @@ function ProjectCard({ project, index }: { project: typeof projects[0]; index: n
         <div className={`${index % 2 === 0 ? 'md:col-start-1 md:pr-12' : 'md:col-start-2 md:pl-12'} col-span-1`}>
           <div
             className="glass rounded-2xl overflow-hidden card-hover cursor-pointer group"
+            data-scene={index + 1}
             onClick={() => setExpanded(!expanded)}
             style={{ direction: 'ltr' }}
           >
