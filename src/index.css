@@ -66,6 +66,15 @@ body {
   overflow-x: hidden;
 }
 
+html:has(.hobby-dialog[open]) { overflow: hidden; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hobby-dialog[open] { animation: show-hobby 180ms ease-out; }
+  @keyframes show-hobby {
+    from { opacity: 0; transform: translateY(10px) scale(.98); }
+  }
+}
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 6px;

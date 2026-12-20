@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { letterboxdUrl } from '../profiles';
 
 export default function Footer({ open }: { open?: () => void }) {
   return (
@@ -17,10 +18,11 @@ export default function Footer({ open }: { open?: () => void }) {
             🧬 Researcher · Biologist · Computational Enthusiast · {new Date().getFullYear()}
           </p>
 
-          <div className="flex gap-4">
+          <div className="flex flex-wrap justify-center gap-x-4 gap-y-2">
             {[
               { label: 'GitHub', url: 'https://github.com/JOEL-JOSEPH-KB' },
               { label: 'Google Scholar', url: 'https://scholar.google.com/citations?hl=en&user=-YT_RSQAAAAJ' },
+              { label: 'Letterboxd', url: letterboxdUrl },
               { label: 'Email', url: 'mailto:joeljosephkb@gmail.com' },
             ].map((link) => (
               <a

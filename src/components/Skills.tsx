@@ -1,5 +1,6 @@
 import { motion, useInView } from 'framer-motion';
 import { useRef } from 'react';
+import Hobbies from './Hobbies';
 
 const skillCategories = [
   {
@@ -47,12 +48,6 @@ const coursework = [
   'Design and Analysis of Algorithms', 'Machine Learning', 'Evolutionary Biology', 'Genetics',
   'Immunology', 'Complexity Theory', 'Biotechniques', 'Biophysics', 'Developmental Biology',
   'Quantitative and Systems Biology', 'Bioinformatics', 'Enzymology', 'Virology', 'Parametric Algorithms',
-];
-
-const interests = [
-  { icon: '💻', label: 'Coding' },
-  { icon: '🏸', label: 'Badminton' },
-  { icon: '🎬', label: 'Movies' },
 ];
 
 export default function Skills() {
@@ -146,24 +141,7 @@ export default function Skills() {
           </div>
         </motion.div>
 
-        {/* Interests */}
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7, delay: 0.6 }}
-          className="flex flex-wrap items-center gap-4"
-        >
-          <span className="text-sm text-gray-500 font-medium">Interests:</span>
-          {interests.map((interest) => (
-            <span
-              key={interest.label}
-              className="flex items-center gap-2 px-4 py-2 glass rounded-xl text-sm text-gray-300"
-            >
-              <span className="text-lg">{interest.icon}</span>
-              {interest.label}
-            </span>
-          ))}
-        </motion.div>
+        <Hobbies />
       </div>
     </section>
   );

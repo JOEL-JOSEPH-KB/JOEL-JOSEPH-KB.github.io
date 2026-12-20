@@ -14,6 +14,15 @@ The design draws on my research. As you scroll, a 3D particle field gathers into
 
 The site runs entirely in the browser. It uses React, TypeScript, Vite, Tailwind CSS, Framer Motion, and Three.js through React Three Fiber. I host the built site on GitHub Pages.
 
+### Letterboxd diary
+
+The local dev server refreshes the six latest watches at startup and hourly with Python 3.10+.
+Run `python scripts/letterboxd.py` to refresh manually. The saved diary works offline.
+On GitHub, the Letterboxd workflow checks hourly and commits changed entries to
+`src/watches.json`. It needs Actions enabled and permission to push to main.
+The published site reads that file from GitHub on load and hourly, so new films
+do not need a site rebuild. Publish the updated portfolio once to install the section.
+
 ## Use this site for your own portfolio
 
 If you like how this site is built, feel free to use the code and layout as a starting point for your own portfolio. Replace my photo, academic details, and links with your own.
