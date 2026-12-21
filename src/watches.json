@@ -1,5 +1,13 @@
 [
   {
+    "title": "Dune: Part Three",
+    "year": "2026",
+    "watched": "2026-12-21",
+    "link": "https://letterboxd.com/deoxy777/film/dune-part-three/",
+    "rating": 5.0,
+    "poster": "https://a.ltrbxd.com/resized/film-poster/1/0/5/7/4/6/1/1057461-dune-part-three-0-600-0-900-crop.jpg?v=f577c5b9e7"
+  },
+  {
     "title": "How to Rob a Bank",
     "year": "2026",
     "watched": "2026-12-19",
@@ -38,13 +46,5 @@
     "link": "https://letterboxd.com/deoxy777/film/clayface/",
     "rating": 3.5,
     "poster": "https://a.ltrbxd.com/resized/film-poster/1/2/8/4/6/3/6/1284636-clayface-0-600-0-900-crop.jpg?v=eb305849d5"
-  },
-  {
-    "title": "Godzilla Minus One",
-    "year": "2023",
-    "watched": "2026-12-08",
-    "link": "https://letterboxd.com/deoxy777/film/godzilla-minus-one/",
-    "rating": 3.5,
-    "poster": "https://a.ltrbxd.com/resized/film-poster/8/4/5/7/0/6/845706-godzilla-minus-one-0-600-0-900-crop.jpg?v=77a601d6de"
   }
 ]
