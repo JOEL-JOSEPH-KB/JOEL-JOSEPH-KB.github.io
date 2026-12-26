@@ -1,5 +1,13 @@
 [
   {
+    "title": "Hail Mary",
+    "year": "2026",
+    "watched": "2026-12-26",
+    "link": "https://letterboxd.com/deoxy777/film/hail-mary-2026/",
+    "rating": 3.0,
+    "poster": "https://a.ltrbxd.com/resized/film-poster/1/5/6/5/6/8/2/1565682-hail-mary-1-0-600-0-900-crop.jpg?v=60c0d5113a"
+  },
+  {
     "title": "Dune: Part Three",
     "year": "2026",
     "watched": "2026-12-21",
@@ -38,13 +46,5 @@
     "link": "https://letterboxd.com/deoxy777/film/lo-law-and-order/",
     "rating": 1.5,
     "poster": "https://a.ltrbxd.com/resized/film-poster/1/4/5/8/9/3/5/1458935-lo-law-and-order-0-600-0-900-crop.jpg?v=0e8959ee7d"
-  },
-  {
-    "title": "Clayface",
-    "year": "2026",
-    "watched": "2026-12-11",
-    "link": "https://letterboxd.com/deoxy777/film/clayface/",
-    "rating": 3.5,
-    "poster": "https://a.ltrbxd.com/resized/film-poster/1/2/8/4/6/3/6/1284636-clayface-0-600-0-900-crop.jpg?v=eb305849d5"
   }
 ]
